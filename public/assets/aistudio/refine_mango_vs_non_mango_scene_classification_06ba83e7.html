@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mango Quality Analyser | OpenCV &amp; Shelf-Life Inference Workbench</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-950: #060a12;
+            --bg-900: #0b1220;
+            --bg-850: #10192b;
+            --bg-800: #162238;
+            --bdr-700: #223352;
+            --txt-100: #f1f5f9;
+            --txt-200: #e2e8f0;
+            --txt-300: #cbd5e1;
+            --txt-400: #94a3b8;
+            --txt-500: #64748b;
+            --mango-400: #fbbf24;
+            --mango-500: #f59e0b;
+            --emerald-400: #34d399;
+            --emerald-500: #10b981;
+            --rose-400: #fb7185;
+            --cyan-300: #67e8f9;
+        }
+        *, *::before, *::after {
+            box-sizing: border-box;
+            font-family: "Times New Roman", Times, serif;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-950);
+            color: var(--txt-100);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
+        .flex-1 { flex: 1 1 0%; }
+        .shrink-0 { flex-shrink: 0; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-1\.5 { gap: 0.375rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-2\.5 { gap: 0.625rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .gap-6 { gap: 1.5rem; }
+        .grid { display: grid; }
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .w-full { width: 100%; }
+        .max-w-full { max-width: 100%; }
+        .max-w-md { max-width: 28rem; }
+        .max-w-4xl { max-width: 56rem; }
+        .min-h-screen { min-height: 100vh; }
+        .min-h-\[420px\] { min-height: 420px; }
+        .min-h-\[480px\] { min-height: 480px; }
+        .min-h-\[76px\] { min-height: 76px; }
+        .max-h-\[86vh\] { max-height: 86vh; }
+        .aspect-square { aspect-ratio: 1 / 1; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .mt-0\.5 { margin-top: 0.125rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-1\.5 { margin-top: 0.375rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-3 { margin-top: 0.75rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-1\.5 { margin-bottom: 0.375rem; }
+        .mb-2\.5 { margin-bottom: 0.625rem; }
+        .mb-3 { margin-bottom: 0.75rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mr-1 { margin-right: 0.25rem; }
+        .p-1 { padding: 0.25rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-4 { padding: 1rem; }
+        .p-7 { padding: 1.75rem; }
+        .p-8 { padding: 2rem; }
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+        .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+        .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+        .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+        .pt-2 { padding-top: 0.5rem; }
+        .pb-1 { padding-bottom: 0.25rem; }
+        .pr-2 { padding-right: 0.5rem; }
+        .pr-3 { padding-right: 0.75rem; }
+        .pl-2 { padding-left: 0.5rem; }
+        .text-left { text-align: left; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-\[9px\] { font-size: 9px; }
+        .text-\[10px\] { font-size: 10px; }
+        .text-\[11px\] { font-size: 11px; }
+        .text-xs { font-size: 12px; }
+        .text-\[13px\] { font-size: 13px; }
+        .text-sm { font-size: 14px; }
+        .text-base { font-size: 16px; }
+        .text-lg { font-size: 18px; }
+        .text-xl { font-size: 20px; }
+        .text-2xl { font-size: 24px; }
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .font-extrabold { font-weight: 800; }
+        .uppercase { text-transform: uppercase; }
+        .tracking-tight { letter-spacing: -0.015em; }
+        .tracking-wider { letter-spacing: 0.05em; }
+        .leading-relaxed { line-height: 1.55; }
+        .whitespace-nowrap { white-space: nowrap; }
+        .whitespace-pre { white-space: pre; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .break-words { word-break: break-word; }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-x-auto { overflow-x: auto; }
+        .overflow-y-auto { overflow-y: auto; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .fixed { position: fixed; }
+        .sticky { position: sticky; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .inset-x-0 { left: 0; right: 0; }
+        .top-0 { top: 0; }
+        .top-1 { top: 0.25rem; }
+        .right-1 { right: 0.25rem; }
+        .bottom-0 { bottom: 0; }
+        .bottom-5 { bottom: 1.25rem; }
+        .left-1 { left: 0.25rem; }
+        .z-10 { z-index: 10; }
+        .z-20 { z-index: 20; }
+        .z-40 { z-index: 40; }
+        .z-50 { z-index: 50; }
+        .rounded-md { border-radius: 0.375rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-full { border-radius: 9999px; }
+        .border { border: 1px solid var(--bdr-700); }
+        .border-2 { border: 2px solid var(--bdr-700); }
+        .border-dashed { border-style: dashed; }
+        .border-t { border-top: 1px solid var(--bdr-700); }
+        .border-b { border-bottom: 1px solid var(--bdr-700); }
+        .border-r { border-right: 1px solid var(--bdr-700); }
+        .border-workbench-700 { border-color: var(--bdr-700); }
+        .border-workbench-800 { border-color: var(--bg-800); }
+        .border-mango-400 { border-color: var(--mango-400); }
+        .border-mango-500\/30 { border-color: rgba(245, 158, 11, 0.3); }
+        .border-mango-500\/50 { border-color: rgba(245, 158, 11, 0.5); }
+        .border-mango-500\/70 { border-color: rgba(245, 158, 11, 0.7); }
+        .border-emeraldcv-500\/30 { border-color: rgba(16, 185, 129, 0.3); }
+        .border-emeraldcv-500\/40 { border-color: rgba(16, 185, 129, 0.4); }
+        .border-emeraldcv-500\/50 { border-color: rgba(16, 185, 129, 0.5); }
+        .border-rose-500\/40 { border-color: rgba(244, 63, 94, 0.4); }
+        .border-rose-500\/50 { border-color: rgba(244, 63, 94, 0.5); }
+        .bg-black { background-color: #000000; }
+        .bg-black\/75 { background-color: rgba(0, 0, 0, 0.75); }
+        .bg-black\/80 { background-color: rgba(0, 0, 0, 0.8); }
+        .bg-workbench-950 { background-color: var(--bg-950); }
+        .bg-workbench-950\/35 { background-color: rgba(6, 10, 18, 0.35); }
+        .bg-workbench-950\/90 { background-color: rgba(6, 10, 18, 0.9); }
+        .bg-workbench-900 { background-color: var(--bg-900); }
+        .bg-workbench-900\/60 { background-color: rgba(11, 18, 32, 0.6); }
+        .bg-workbench-900\/95 { background-color: rgba(11, 18, 32, 0.95); }
+        .bg-workbench-850 { background-color: var(--bg-850); }
+        .bg-workbench-850\/80 { background-color: rgba(16, 25, 43, 0.8); }
+        .bg-workbench-850\/90 { background-color: rgba(16, 25, 43, 0.9); }
+        .bg-workbench-800 { background-color: var(--bg-800); }
+        .bg-mango-500 { background-color: var(--mango-500); }
+        .bg-mango-500\/10 { background-color: rgba(245, 158, 11, 0.1); }
+        .bg-mango-500\/15 { background-color: rgba(245, 158, 11, 0.15); }
+        .bg-emeraldcv-500 { background-color: var(--emerald-500); }
+        .bg-emeraldcv-500\/15 { background-color: rgba(16, 185, 129, 0.15); }
+        .bg-emeraldcv-500\/20 { background-color: rgba(16, 185, 129, 0.2); }
+        .bg-emeraldcv-600 { background-color: #059669; }
+        .bg-emeraldcv-600\/20 { background-color: rgba(5, 150, 105, 0.2); }
+        .bg-rose-500 { background-color: #f43f5e; }
+        .bg-rose-500\/20 { background-color: rgba(244, 63, 94, 0.2); }
+        .bg-rose-600 { background-color: #e11d48; }
+        .bg-rose-950\/60 { background-color: rgba(76, 5, 25, 0.6); }
+        .bg-rose-950\/95 { background-color: rgba(76, 5, 25, 0.95); }
+        .bg-amber-950\/95 { background-color: rgba(69, 26, 3, 0.95); }
+        .bg-emerald-950\/95 { background-color: rgba(2, 44, 34, 0.95); }
+        .text-white { color: #ffffff; }
+        .text-slate-100 { color: var(--txt-100); }
+        .text-slate-200 { color: var(--txt-200); }
+        .text-slate-300 { color: var(--txt-300); }
+        .text-slate-400 { color: var(--txt-400); }
+        .text-slate-500 { color: var(--txt-500); }
+        .text-workbench-950 { color: var(--bg-950); }
+        .text-mango-300 { color: #fcd34d; }
+        .text-mango-400 { color: var(--mango-400); }
+        .text-emeraldcv-400 { color: var(--emerald-400); }
+        .text-emerald-100 { color: #d1fae5; }
+        .text-amber-100 { color: #fef3c7; }
+        .text-amber-300 { color: #fcd34d; }
+        .text-rose-100 { color: #ffe4e6; }
+        .text-rose-200\/85 { color: rgba(254, 205, 211, 0.85); }
+        .text-rose-300 { color: #fda4af; }
+        .text-rose-400 { color: var(--rose-400); }
+        .text-cyan-200 { color: #a5f3fc; }
+        .text-cyan-300 { color: var(--cyan-300); }
+        .opacity-0 { opacity: 0; }
+        .translate-y-2 { transform: translateY(0.5rem); }
+        .pointer-events-none { pointer-events: none; }
+        .cursor-pointer { cursor: pointer; }
+        .select-none { user-select: none; }
+        .select-all { user-select: all; }
+        .object-cover { object-fit: cover; }
+        .object-contain { object-fit: contain; }
+        .block { display: block; }
+        .inline-block { display: inline-block; }
+        .inline-flex { display: inline-flex; }
+        .shadow-sm { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+        .shadow-lg { box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45); }
+        .shadow-xl { box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55); }
+        .shadow-2xl { box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65); }
+        .backdrop-blur { backdrop-filter: blur(8px); }
+        .transition { transition: all 0.2s ease; }
+        .transition-all { transition: all 0.3s ease; }
+        .duration-300 { transition-duration: 300ms; }
+        .underline { text-decoration: underline; }
+        .border-collapse { border-collapse: collapse; }
+        .w-5 { width: 1.25rem; }
+        .h-5 { height: 1.25rem; }
+        .w-2\.5 { width: 0.625rem; }
+        .h-2\.5 { height: 0.625rem; }
+        .w-8 { width: 2rem; }
+        .h-8 { height: 2rem; }
+        .w-9 { width: 2.25rem; }
+        .h-9 { height: 2.25rem; }
+        .w-10 { width: 2.5rem; }
+        .h-10 { height: 2.5rem; }
+        .w-14 { width: 3.5rem; }
+        .h-14 { height: 3.5rem; }
+        .w-16 { width: 4rem; }
+        .h-16 { height: 4rem; }
+        .w-20 { width: 5rem; }
+        .h-20 { height: 5rem; }
+        .h-2 { height: 0.5rem; }
+        .w-\[170px\] { width: 170px; }
+        .w-\[140px\] { width: 140px; }
+        .min-w-\[180px\] { min-width: 180px; }
+        .max-w-\[1640px\] { max-width: 1640px; }
+        .max-w-\[440px\] { max-width: 440px; }
+        .max-w-\[460px\] { max-width: 460px; }
+        .max-w-\[140px\] { max-width: 140px; }
+        .w-9.text-right { width: 2.25rem; }
+        .divide-y > * + * { border-top: 1px solid var(--bg-800); }
+        button {
+            background: transparent;
+            color: inherit;
+            border: 0;
+            padding: 0;
+        }
+        button:hover, label.upload-btn:hover {
+            filter: brightness(1.08);
+        }
+        table { width: 100%; }
+        th, td { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .brand-logo {
+            background: linear-gradient(135deg, var(--mango-400), var(--mango-500), var(--emerald-500));
+        }
+        .upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.5rem;
+            background-color: var(--mango-500);
+            color: var(--bg-950);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+        }
+        .upload-btn input[type="file"] {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        @media (min-width: 640px) {
+            .sm\:inline { display: inline; }
+            .sm\:inline-block { display: inline-block; }
+            .sm\:flex-row { flex-direction: row; }
+            .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+            .sm\:p-10 { padding: 2.5rem; }
+            .sm\:gap-4 { gap: 1rem; }
+            .sm\:text-xl { font-size: 20px; }
+            .sm\:text-sm { font-size: 14px; }
+            .sm\:text-base { font-size: 16px; }
+            .sm\:text-\[13px\] { font-size: 13px; }
+            .sm\:min-h-\[480px\] { min-height: 480px; }
+            .sm\:max-w-\[230px\] { max-width: 230px; }
+            .sm\:max-w-\[460px\] { max-width: 460px; }
+        }
+        @media (min-width: 768px) {
+            .md\:block { display: block; }
+        }
+        @media (min-width: 1024px) {
+            .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+            .lg\:col-span-6 { grid-column: span 6 / span 6; }
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b1220;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #223352;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334a75;
+        }
+        .cv-grid-bg {
+            background-color: #070c16;
+            background-image:
+                linear-gradient(to right, rgba(34, 51, 82, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(34, 51, 82, 0.25) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        @keyframes scanSweep {
+            0% { top: 0%; opacity: 0.25; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0.25; }
+        }
+        .cv-scan-bar {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #00ff00, #fbbf24, #00ffff, transparent);
+            box-shadow: 0 0 14px rgba(0, 255, 200, 0.7);
+            animation: scanSweep 1.1s ease-in-out infinite;
+        }
+        input[type="range"].cv-slider {
+            accent-color: #f59e0b;
+        }
+    </style>
+</head>
+<body class="bg-workbench-950 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Stack -->
+    <div id="toastStack" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-md pointer-events-none" aria-live="polite"></div>
+
+    <!-- Top Precision Engineering Header -->
+    <header class="bg-workbench-900/95 backdrop-blur border-b border-workbench-700 sticky top-0 z-40">
+        <div class="max-w-[1640px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Pipeline Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl brand-logo flex items-center justify-center text-workbench-950 shadow-lg shrink-0">
+                    <i class="fa-solid fa-seedling text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-white">
+                            Mango Quality <span class="text-mango-400">Analyser</span>
+                        </h1>
+                        <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-md bg-emeraldcv-500/15 text-emeraldcv-400 border border-emeraldcv-500/30">
+                            500x500 CV + Gradio
+                        </span>
+                        <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-md bg-workbench-800 text-slate-300 border border-workbench-700 hidden sm:inline-block">
+                            100% Client-Side
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden md:block">
+                        Deterministic HSV Segmentation, Laplacian Wrinkle Index, Internal Ripeness &amp; Shelf-Life Inference
+                    </p>
+                </div>
+            </div>
+
+            <!-- Batch Telemetry Readout -->
+            <div class="flex items-center gap-3 sm:gap-4 bg-workbench-950/90 border border-workbench-700 px-3.5 py-2 rounded-xl text-xs">
+                <div class="flex items-center gap-1.5 pr-3 border-r border-workbench-800">
+                    <span class="text-slate-400">Analyzed:</span>
+                    <span id="telemetryCount" class="font-bold text-white">0</span>
+                </div>
+                <div class="flex items-center gap-1.5 pr-3 border-r border-workbench-800">
+                    <span class="text-slate-400">Mean Defect:</span>
+                    <span id="telemetryDefect" class="font-bold text-rose-400">--</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-slate-400">Mean Shelf:</span>
+                    <span id="telemetryShelf" class="font-bold text-cyan-300">--</span>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="openNotebookModal()" class="cursor-pointer px-3 py-2 rounded-xl bg-workbench-800 text-emeraldcv-400 text-xs font-semibold border border-workbench-700 transition flex items-center gap-1.5">
+                    <i class="fa-brands fa-python text-sm"></i>
+                    <span class="hidden sm:inline">Colab / Gradio Code</span>
+                </button>
+                <button type="button" onclick="exportBatch('csv')" class="cursor-pointer px-3 py-2 rounded-xl bg-workbench-800 text-slate-200 text-xs font-semibold border border-workbench-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-csv text-mango-400"></i>
+                    <span class="hidden sm:inline">CSV</span>
+                </button>
+                <button type="button" onclick="exportBatch('json')" class="cursor-pointer px-3.5 py-2 rounded-xl bg-mango-500 text-workbench-950 text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-file-code"></i>
+                    <span>JSON</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Side-by-Side Workbench -->
+    <main class="flex-1 max-w-[1640px] w-full mx-auto px-4 sm:px-6 py-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- =============================================================== -->
+            <!-- LEFT COLUMN: UPLOADER, PRESETS, VIEW MODES & 500x500 CV CANVAS -->
+            <!-- =============================================================== -->
+            <section class="lg:col-span-6 flex flex-col gap-4">
+
+                <div class="bg-workbench-900 rounded-2xl border border-workbench-700 shadow-xl overflow-hidden">
+                    <!-- Upload & Pipeline Controls Bar -->
+                    <div class="px-4 py-3 bg-workbench-850 border-b border-workbench-700 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <label for="imageFileInput" id="uploadTriggerLabel" onclick="triggerImageUpload(event)" class="upload-btn shadow-sm">
+                                <i class="fa-solid fa-upload"></i>
+                                <span>Upload Image(s)</span>
+                                <input type="file" id="imageFileInput" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp" multiple>
+                            </label>
+                            <span id="currentFileLabel" class="text-xs text-slate-300 truncate max-w-[170px] sm:max-w-[230px]">
+                                No file loaded
+                            </span>
+                        </div>
+
+                        <!-- Canvas View Mode Switcher -->
+                        <div class="flex items-center bg-workbench-950 p-1 rounded-lg border border-workbench-700 text-[11px]">
+                            <button type="button" id="viewVisBtn" onclick="setCanvasViewMode('vis')" class="cursor-pointer px-2.5 py-1 rounded-md bg-emeraldcv-500/20 text-emeraldcv-400 font-bold transition">
+                                Annotated (vis)
+                            </button>
+                            <button type="button" id="viewOrigBtn" onclick="setCanvasViewMode('orig')" class="cursor-pointer px-2.5 py-1 rounded-md text-slate-400 transition">
+                                Original 500²
+                            </button>
+                            <button type="button" id="viewMaskBtn" onclick="setCanvasViewMode('mask')" class="cursor-pointer px-2.5 py-1 rounded-md text-slate-400 transition">
+                                Defect &amp; ROI Mask
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dropzone & 500x500 Inspection Viewport -->
+                    <div id="dropZone" class="relative w-full min-h-[420px] sm:min-h-[480px] cv-grid-bg flex flex-col items-center justify-center p-4 transition select-none">
+
+                        <!-- Empty Dropzone Prompt -->
+                        <div id="emptyDropPrompt" onclick="triggerImageUpload(event)" class="cursor-pointer max-w-md w-full text-center p-7 rounded-2xl border border-dashed border-mango-500/70 bg-workbench-900/60 transition flex flex-col items-center gap-3.5">
+                            <div class="w-16 h-16 rounded-2xl bg-mango-500/15 text-mango-400 border border-mango-500/30 flex items-center justify-center">
+                                <i class="fa-solid fa-camera-retro text-2xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-base text-white">Upload Your Image to Predict</h2>
+                                <p id="uploadStatusHint" class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                    Drop an image here or click to select from your device. The analyser will immediately run the <span class="text-slate-200">500x500</span> CV pipeline and display the prediction beside your image.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-1.5 text-[11px] text-slate-400">
+                                <span class="px-2 py-0.5 rounded bg-workbench-850 border border-workbench-700">JPG</span>
+                                <span class="px-2 py-0.5 rounded bg-workbench-850 border border-workbench-700">PNG</span>
+                                <span class="px-2 py-0.5 rounded bg-workbench-850 border border-workbench-700">WEBP</span>
+                            </div>
+                            <div class="pt-2 border-t border-workbench-800 w-full flex flex-wrap items-center justify-center gap-2" onclick="event.stopPropagation()">
+                                <span class="text-[11px] text-slate-400">Quick test if dialog blocked:</span>
+                                <button type="button" onclick="loadSamplePreset('overripe')" class="cursor-pointer px-2.5 py-1 rounded-lg bg-workbench-800 text-rose-300 border border-workbench-700 text-[11px] font-bold transition">
+                                    Abnormal Mango
+                                </button>
+                                <button type="button" onclick="loadSamplePreset('ripe')" class="cursor-pointer px-2.5 py-1 rounded-lg bg-workbench-800 text-emeraldcv-400 border border-workbench-700 text-[11px] font-bold transition">
+                                    Normal Mango
+                                </button>
+                                <button type="button" onclick="loadSamplePreset('non_mango')" class="cursor-pointer px-2.5 py-1 rounded-lg bg-workbench-800 text-amber-300 border border-workbench-700 text-[11px] font-bold transition">
+                                    Non-Mango
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Active 500x500 Canvas Stage -->
+                        <div id="canvasStage" class="hidden relative flex-col items-center justify-center w-full">
+                            <div class="relative rounded-xl overflow-hidden border border-workbench-700 shadow-2xl bg-black max-w-full">
+                                <canvas id="cvCanvas" width="500" height="500" class="w-full max-w-[440px] sm:max-w-[460px] aspect-square block object-contain"></canvas>
+
+                                <!-- Scanning Laser Bar -->
+                                <div id="scanSweepOverlay" class="hidden absolute inset-0 bg-workbench-950/35 flex items-center justify-center z-20">
+                                    <div class="cv-scan-bar"></div>
+                                    <div class="px-3.5 py-2 rounded-xl bg-workbench-900/95 border border-workbench-700 text-xs text-emeraldcv-400 flex items-center gap-2 shadow-lg">
+                                        <i class="fa-solid fa-gear fa-spin"></i>
+                                        <span>Executing 500x500 CV Pipeline...</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Canvas Bottom Meta & Quick Controls -->
+                            <div class="mt-3 w-full max-w-[460px] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                                <span id="canvasResolutionBadge" class="px-2 py-1 rounded-md bg-workbench-850 border border-workbench-700">
+                                    Canvas: 500x500 | ROI: -- px
+                                </span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="rerunActiveAnalysis()" class="cursor-pointer px-2.5 py-1 rounded-md bg-workbench-850 text-slate-200 border border-workbench-700 transition flex items-center gap-1">
+                                        <i class="fa-solid fa-rotate-right text-mango-400"></i>
+                                        <span>Re-Run</span>
+                                    </button>
+                                    <button type="button" onclick="downloadAnnotatedCanvas()" class="cursor-pointer px-2.5 py-1 rounded-md bg-emeraldcv-600/20 text-emeraldcv-400 border border-emeraldcv-500/40 transition flex items-center gap-1">
+                                        <i class="fa-solid fa-download"></i>
+                                        <span>Save PNG</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Pipeline Calibration Sliders -->
+                    <div class="px-4 py-2.5 bg-workbench-850/90 border-t border-workbench-700 flex flex-wrap items-center justify-between gap-4 text-xs">
+                        <label class="flex items-center gap-2 text-slate-300 flex-1 min-w-[180px]">
+                            <span class="text-[11px] text-slate-400 whitespace-nowrap">Wrinkle Scale:</span>
+                            <input id="wrinkleDivisorInput" type="range" min="15" max="50" step="1" value="35" oninput="handleCalibrationChange()" class="cv-slider w-full cursor-pointer">
+                            <span id="wrinkleDivisorVal" class="font-bold text-mango-400 w-9 text-right">35.0</span>
+                        </label>
+                        <label class="flex items-center gap-2 text-slate-300 flex-1 min-w-[180px]">
+                            <span class="text-[11px] text-slate-400 whitespace-nowrap">Defect V-Max:</span>
+                            <input id="defectVMaxInput" type="range" min="45" max="115" step="1" value="85" oninput="handleCalibrationChange()" class="cv-slider w-full cursor-pointer">
+                            <span id="defectVMaxVal" class="font-bold text-rose-400 w-9 text-right">85</span>
+                        </label>
+                        <button type="button" onclick="resetCalibrationDefaults()" class="cursor-pointer text-[11px] text-slate-400 underline">
+                            Default (35/85)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Batch Queue & Side-by-Side Comparison Strip -->
+                <div class="bg-workbench-900 rounded-2xl border border-workbench-700 p-4 shadow-lg">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-sm text-white">Uploaded Images &amp; Side-by-Side Comparison</h3>
+                            <span id="queueBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-workbench-800 text-slate-300 border border-workbench-700">0 items</span>
+                        </div>
+                        <button type="button" id="clearBatchBtn" onclick="clearBatchQueue()" class="hidden cursor-pointer text-xs text-rose-400 transition">
+                            Clear All
+                        </button>
+                    </div>
+                    <div id="batchStrip" class="flex items-center gap-2.5 overflow-x-auto pb-1 min-h-[76px]">
+                        <div class="w-full py-4 text-center text-xs text-slate-500 border border-dashed border-workbench-800 rounded-xl">
+                            Upload one or more images above to inspect and compare predictions side by side.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- RIGHT COLUMN: EXACT CONSOLE OUTPUT, GRADIO FIELDS & TELEMETRY   -->
+            <!-- =============================================================== -->
+            <section class="lg:col-span-6 flex flex-col gap-4">
+
+                <!-- Empty State -->
+                <div id="resultsPlaceholder" class="bg-workbench-900 rounded-2xl border border-workbench-700 p-8 sm:p-10 text-center flex flex-col items-center justify-center min-h-[480px] shadow-xl">
+                    <div class="w-14 h-14 rounded-2xl bg-workbench-850 border border-workbench-700 text-emeraldcv-400 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-terminal text-2xl"></i>
+                    </div>
+                    <h2 class="font-bold text-lg text-white">Awaiting Image for CV Inference</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-md mt-1.5 leading-relaxed">
+                        Upload a mango image or choose a preset on the left to compute defect_pct, wrinkle_index, external_status, internal_status, and shelf_life_days.
+                    </p>
+                </div>
+
+                <!-- Populated Analysis Dashboard -->
+                <div id="resultsPanel" class="hidden flex-col gap-4">
+
+                    <!-- Non-Mango Warning Banner -->
+                    <div id="nonMangoWarningCard" class="hidden bg-rose-950/60 border border-rose-500/50 rounded-2xl p-4 flex items-start gap-3 shadow-lg">
+                        <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="text-xs leading-relaxed">
+                            <div class="font-bold text-sm text-rose-300">Non-Mango / Non-Fruit Image Detected</div>
+                            <p id="nonMangoReasonText" class="text-rose-200/85 mt-0.5">
+                                Color &amp; foreground region analysis indicates this image is unlikely to be a mango fruit. Diagnostics are displayed below for inspection.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 1. Exact Console Output Block -->
+                    <div class="bg-workbench-900 rounded-2xl border border-workbench-700 shadow-xl overflow-hidden">
+                        <div class="px-4 py-2.5 bg-workbench-850 border-b border-workbench-700 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emeraldcv-500"></span>
+                                <span class="text-xs font-semibold text-slate-200">Console Output — SOFTWARE-ONLY FRUIT ANALYSIS</span>
+                            </div>
+                            <button type="button" onclick="copyConsoleText()" class="cursor-pointer px-2.5 py-1 rounded-lg bg-workbench-800 text-xs text-slate-200 border border-workbench-700 transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy text-mango-400"></i>
+                                <span>Copy Log</span>
+                            </button>
+                        </div>
+                        <div class="p-4 bg-black overflow-x-auto">
+                            <pre id="consoleLogPre" class="text-xs sm:text-[13px] leading-relaxed text-slate-200 whitespace-pre select-all"></pre>
+                        </div>
+                    </div>
+
+                    <!-- 2. Gradio-Style Structured Result Fields -->
+                    <div class="bg-workbench-900 rounded-2xl border border-workbench-700 p-4 shadow-xl flex flex-col gap-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                                Gradio Output Fields (analyze_mango_web)
+                            </span>
+                            <span id="subjectBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-emeraldcv-500/15 text-emeraldcv-400 border border-emeraldcv-500/30">
+                                Mango Fruit Verified
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-2.5">
+                            <div class="p-3 rounded-xl bg-workbench-950 border border-workbench-800">
+                                <div class="text-[10px] uppercase tracking-wider text-emeraldcv-400 font-bold mb-1">External Quality</div>
+                                <div id="gradioExternalText" class="text-xs text-slate-100 break-words">--</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-workbench-950 border border-workbench-800">
+                                <div class="text-[10px] uppercase tracking-wider text-mango-400 font-bold mb-1">Internal Quality</div>
+                                <div id="gradioInternalText" class="text-xs text-slate-100 break-words">--</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-workbench-950 border border-workbench-800 flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold mb-1">Estimated Shelf Life</div>
+                                    <div id="gradioShelfText" class="text-sm font-bold text-white">--</div>
+                                </div>
+                                <div class="text-right text-[11px] text-slate-400">
+                                    <div>Stress: <span id="metricStress" class="text-slate-200 font-semibold">--</span></div>
+                                    <div>Texture Mean: <span id="metricTexture" class="text-slate-200 font-semibold">--</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. HSV Color, Defect & Ripeness Breakdown Bars -->
+                    <div class="bg-workbench-900 rounded-2xl border border-workbench-700 p-4 shadow-xl">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                                HSV Mask &amp; Laplacian Telemetry (500x500 ROI)
+                            </span>
+                            <span id="roiAreaLabel" class="text-[11px] text-slate-400">ROI: --</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-workbench-950 border border-workbench-800">
+                                <div class="flex justify-between text-slate-400 mb-1.5">
+                                    <span>Defect %</span>
+                                    <span id="barDefectVal" class="text-rose-400 font-bold">0.00%</span>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-workbench-800 overflow-hidden">
+                                    <div id="barDefectFill" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-workbench-950 border border-workbench-800">
+                                <div class="flex justify-between text-slate-400 mb-1.5">
+                                    <span>Ripe [15..34]</span>
+                                    <span id="barRipeVal" class="text-mango-400 font-bold">0.0%</span>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-workbench-800 overflow-hidden">
+                                    <div id="barRipeFill" class="h-full bg-mango-500 transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-workbench-950 border border-workbench-800">
+                                <div class="flex justify-between text-slate-400 mb-1.5">
+                                    <span>Unripe [35..85]</span>
+                                    <span id="barUnripeVal" class="text-emeraldcv-400 font-bold">0.0%</span>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-workbench-800 overflow-hidden">
+                                    <div id="barUnripeFill" class="h-full bg-emeraldcv-500 transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Side-by-Side Comparison Matrix -->
+                    <div id="comparisonMatrixCard" class="hidden bg-workbench-900 rounded-2xl border border-workbench-700 p-4 shadow-xl">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-[11px] uppercase tracking-wider text-mango-400 font-bold">
+                                <i class="fa-solid fa-table-columns mr-1"></i>
+                                Side-by-Side Batch Comparison
+                            </span>
+                            <span class="text-[11px] text-slate-400">Click row to inspect</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-workbench-800 text-[10px] uppercase text-slate-400">
+                                        <th class="py-2 pr-2">Sample</th>
+                                        <th class="py-2 px-2">Defect</th>
+                                        <th class="py-2 px-2">Wrinkle</th>
+                                        <th class="py-2 px-2">Firmness</th>
+                                        <th class="py-2 pl-2 text-right">Shelf Life</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="comparisonMatrixBody" class="divide-y"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Colab / Gradio Source Inspector Modal -->
+    <div id="notebookModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="notebookModalTitle">
+        <div class="bg-workbench-900 border border-workbench-700 rounded-2xl max-w-4xl w-full max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 bg-workbench-850 border-b border-workbench-700 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-brands fa-python text-mango-400 text-lg"></i>
+                    <h3 id="notebookModalTitle" class="font-bold text-sm sm:text-base text-white">
+                        Notebook Pipeline Reference (infer_quality_and_shelf_life &amp; Gradio)
+                    </h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="copyNotebookSnippet()" class="cursor-pointer px-3 py-1.5 rounded-lg bg-emeraldcv-600/20 text-emeraldcv-400 text-xs font-semibold border border-emeraldcv-500/40 transition flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copy Python</span>
+                    </button>
+                    <button type="button" onclick="closeNotebookModal()" class="cursor-pointer w-8 h-8 rounded-lg bg-workbench-800 text-slate-300 flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-4 overflow-y-auto bg-black flex-1">
+                <pre id="notebookCodePre" class="text-xs leading-relaxed text-slate-200 whitespace-pre overflow-x-auto">import cv2
+import numpy as np
+import gradio as gr
+from PIL import Image
+
+def infer_quality_and_shelf_life(image_path):
+    img = cv2.imread(image_path)
+    if img is None:
+        print("Could not load the selected image.")
+        return
+
+    img = cv2.resize(img, (500, 500))
+    vis = img.copy()
+
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+    bg_mask = cv2.inRange(hsv, np.array([0, 0, 210]), np.array([180, 35, 255]))
+    fruit_mask = cv2.bitwise_not(bg_mask)
+    kernel = np.ones((5, 5), np.uint8)
+    fruit_mask = cv2.morphologyEx(fruit_mask, cv2.MORPH_OPEN, kernel)
+    fruit_mask = cv2.morphologyEx(fruit_mask, cv2.MORPH_CLOSE, kernel)
+
+    fruit_area = cv2.countNonZero(fruit_mask)
+    if fruit_area &lt; 2000:
+        fruit_mask = np.ones(gray.shape, dtype=np.uint8) * 255
+        fruit_area = cv2.countNonZero(fruit_mask)
+
+    dark_mask = cv2.inRange(hsv, np.array([0, 30, 15]), np.array([25, 255, 65]))
+    defect_mask = cv2.bitwise_and(dark_mask, fruit_mask)
+    defect_pct = (cv2.countNonZero(defect_mask) / fruit_area) * 100.0
+
+    laplacian = np.abs(cv2.Laplacian(gray, cv2.CV_64F))
+    texture_score = float(np.mean(laplacian[fruit_mask &gt; 0]))
+    wrinkle_index = min(100.0, max(0.0, (texture_score / 35.0) * 100.0))
+
+    ripe_color_mask = cv2.inRange(hsv, np.array([15, 45, 50]), np.array([34, 255, 255]))
+    unripe_color_mask = cv2.inRange(hsv, np.array([35, 40, 40]), np.array([85, 255, 255]))
+
+    ripe_pct = (cv2.countNonZero(cv2.bitwise_and(ripe_color_mask, fruit_mask)) / fruit_area) * 100.0
+    unripe_pct = (cv2.countNonZero(cv2.bitwise_and(unripe_color_mask, fruit_mask)) / fruit_area) * 100.0
+
+    if defect_pct &lt; 3.0 and wrinkle_index &lt; 55.0:
+        external_status = "Fresh / Clean Surface"
+    elif defect_pct &lt; 12.0 and wrinkle_index &lt; 80.0:
+        external_status = "Fair / Mild Spots or Texture Shift"
+    else:
+        external_status = "Degraded / Heavy Spots or Wrinkling"
+
+    external_stress = min(100.0, (ripe_pct * 0.4) + (defect_pct * 2.5) + (wrinkle_index * 0.25))
+
+    if unripe_pct &gt;= ripe_pct and defect_pct &lt; 5.0:
+        internal_status = "Firm &amp; Tangy (Low Sugar / Unripe Core)"
+        firmness = "High"
+        sugar_level = "Low"
+        raw_shelf_life = 9.0 - (defect_pct * 0.5) - (wrinkle_index * 0.02)
+    elif external_stress &lt; 55.0 and defect_pct &lt; 8.0:
+        internal_status = "Sweet &amp; Juicy (Peak Ripeness)"
+        firmness = "Medium-High"
+        sugar_level = "Optimal"
+        raw_shelf_life = 5.0 - (defect_pct * 0.5) - (wrinkle_index * 0.02)
+    else:
+        internal_status = "Softening / Overripe or Internal Bruise Risk"
+        firmness = "Low (Soft)"
+        sugar_level = "High / Fermenting"
+        raw_shelf_life = 2.0 - (defect_pct * 0.3) - (wrinkle_index * 0.01)
+
+    shelf_life_days = round(max(0.5, min(12.0, raw_shelf_life)), 1)
+    vis[defect_mask &gt; 0] = [0, 0, 255]
+
+    print("\n=== SOFTWARE-ONLY FRUIT ANALYSIS ===")
+    print(f"External Quality : {external_status}")
+    print(f"  - Defect Area  : {defect_pct:.2f}% | Wrinkle Index: {wrinkle_index:.1f}/100")
+    print(f"Internal Quality : {internal_status}")
+    print(f"  - Inferred Firmness: {firmness} | Sugar Trend: {sugar_level}")
+    print(f"Shelf Life       : ~{shelf_life_days} days remaining")
+
+    cv2.putText(vis, f"Ext: {external_status}", (10, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 0), 2)
+    cv2.putText(vis, f"Int: {firmness} | {sugar_level}", (10, 55), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 220, 0), 2)
+    cv2.putText(vis, f"Shelf Life: ~{shelf_life_days} days", (10, 82), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 255), 2)</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // APPLICATION STATE & DOM REFERENCES
+        // =====================================================================
+        const CV_SIZE = 500;
+        let batchItems = [];
+        let activeItemId = null;
+        let canvasViewMode = 'vis';
+        let wrinkleDivisor = 35.0;
+        let defectVMax = 85;
+
+        const cvCanvas = document.getElementById('cvCanvas');
+        const cvCtx = cvCanvas ? cvCanvas.getContext('2d', { willReadFrequently: true }) : null;
+        const dropZone = document.getElementById('dropZone');
+
+        function byId(id) {
+            return document.getElementById(id);
+        }
+
+        function setText(id, text) {
+            const el = byId(id);
+            if (el) el.textContent = text;
+        }
+
+        window.addEventListener('error', (event) => {
+            try {
+                const msg = event && event.message ? event.message : 'Unexpected runtime error';
+                pushToast(`Recovered safely: ${msg}`, 'warn');
+            } catch (_) {}
+        });
+
+        window.addEventListener('unhandledrejection', (event) => {
+            try {
+                const reason = event && event.reason ? (event.reason.message || String(event.reason)) : 'Async task error';
+                pushToast(`Handled async error: ${reason}`, 'warn');
+            } catch (_) {}
+        });
+
+        // =====================================================================
+        // UPLOAD HANDLERS (LABEL FOR + CLICK + DRAG/DROP + PASTE)
+        // =====================================================================
+        function triggerImageUpload(e) {
+            try {
+                const input = document.getElementById('imageFileInput');
+                if (!input) {
+                    pushToast('File input element missing.', 'error');
+                    return;
+                }
+                // Let a native <label for="imageFileInput"> click open the file chooser naturally
+                if (e && e.currentTarget && e.currentTarget.tagName === 'LABEL') {
+                    input.value = '';
+                    return;
+                }
+                input.value = '';
+                if (typeof input.showPicker === 'function') {
+                    try {
+                        input.showPicker();
+                        return;
+                    } catch (_) {}
+                }
+                input.click();
+            } catch (err) {
+                setText('uploadStatusHint', 'File picker was blocked by the preview sandbox. Drag-and-drop an image here, paste with Ctrl+V, or use a quick test button below.');
+                pushToast('Could not open file chooser in this frame.', 'warn');
+            }
+        }
+
+        function handleSelectedFilesEvent(e) {
+            try {
+                const inputEl = (e && e.target) || document.getElementById('imageFileInput');
+                const fileList = inputEl && inputEl.files ? Array.from(inputEl.files) : [];
+                if (fileList.length > 0) {
+                    ingestFiles(fileList);
+                    if (inputEl) {
+                        try { inputEl.value = ''; } catch (_) {}
+                    }
+                }
+            } catch (err) {
+                pushToast('Error reading selected file(s).', 'error');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                const inputEl = document.getElementById('imageFileInput');
+                if (inputEl) {
+                    inputEl.addEventListener('change', handleSelectedFilesEvent);
+                    inputEl.addEventListener('input', handleSelectedFilesEvent);
+                }
+
+                window.addEventListener('paste', (e) => {
+                    try {
+                        const items = e && e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : [];
+                        const pastedFiles = items
+                            .filter((it) => it && it.kind === 'file' && (!it.type || it.type.startsWith('image/')))
+                            .map((it, idx) => {
+                                const f = it.getAsFile();
+                                if (!f) return null;
+                                return f.name ? f : new File([f], `pasted_image_${idx + 1}.png`, { type: f.type || 'image/png' });
+                            })
+                            .filter(Boolean);
+                        if (pastedFiles.length > 0) {
+                            ingestFiles(pastedFiles);
+                        }
+                    } catch (_) {}
+                });
+
+                if (dropZone) {
+                    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evName => {
+                        dropZone.addEventListener(evName, (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                        });
+                    });
+
+                    ['dragenter', 'dragover'].forEach(evName => {
+                        dropZone.addEventListener(evName, () => {
+                            dropZone.classList.add('bg-workbench-850/80');
+                        });
+                    });
+
+                    ['dragleave', 'drop'].forEach(evName => {
+                        dropZone.addEventListener(evName, () => {
+                            dropZone.classList.remove('bg-workbench-850/80');
+                        });
+                    });
+
+                    dropZone.addEventListener('drop', (e) => {
+                        const files = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : null;
+                        if (files && files.length > 0) {
+                            ingestFiles(Array.from(files));
+                        }
+                    });
+                }
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        closeNotebookModal();
+                    }
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        });
+
+        function ingestFiles(files) {
+            if (!Array.isArray(files) || files.length === 0) return;
+
+            const validFiles = files.filter((f) => {
+                if (!f) return false;
+                if (f.type && f.type.startsWith('image/')) return true;
+                return /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name || '');
+            });
+
+            if (validFiles.length === 0) {
+                setText('uploadStatusHint', 'Selected file is not a supported image format (JPG, PNG, WEBP, GIF, BMP).');
+                pushToast('Please select valid image files (JPG, PNG, WEBP).', 'warn');
+                return;
+            }
+
+            setText('currentFileLabel', `Loading ${validFiles.length} image(s)...`);
+            setText('uploadStatusHint', `Decoding ${validFiles.length} image file(s) for 500x500 CV inference...`);
+
+            let completedCount = 0;
+            validFiles.forEach((file) => {
+                const safeName = file.name || 'uploaded_image.png';
+                let objectUrl = '';
+
+                try {
+                    if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+                        objectUrl = URL.createObjectURL(file);
+                    }
+                } catch (_) {
+                    objectUrl = '';
+                }
+
+                const finalizeLoadedImage = (imgEl, previewSrc) => {
+                    const item = {
+                        id: 'upload_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                        name: safeName,
+                        dataUrl: previewSrc,
+                        imgElement: imgEl,
+                        forceNonMango: false,
+                        result: null
+                    };
+                    batchItems.push(item);
+                    completedCount++;
+                    selectItem(item.id);
+                    if (completedCount === validFiles.length) {
+                        setText('uploadStatusHint', 'Drop an image here or click to select from your device.');
+                        pushToast(`Analyzed ${completedCount} image(s).`, 'success');
+                    }
+                };
+
+                const decodeWithFileReader = () => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const dataUrl = ev && ev.target ? ev.target.result : '';
+                        if (!dataUrl) {
+                            setText('uploadStatusHint', `Could not read ${safeName}.`);
+                            pushToast(`Failed to read ${safeName}.`, 'error');
+                            return;
+                        }
+                        const imgEl = new Image();
+                        imgEl.onload = () => finalizeLoadedImage(imgEl, dataUrl);
+                        imgEl.onerror = () => {
+                            setText('uploadStatusHint', `Unsupported or corrupted image: ${safeName}.`);
+                            pushToast(`Could not decode ${safeName}.`, 'error');
+                        };
+                        imgEl.src = dataUrl;
+                    };
+                    reader.onerror = () => {
+                        setText('uploadStatusHint', `Error reading ${safeName} from disk.`);
+                        pushToast(`Failed to read ${safeName}.`, 'error');
+                    };
+                    reader.readAsDataURL(file);
+                };
+
+                if (objectUrl) {
+                    const imgEl = new Image();
+                    imgEl.onload = () => {
+                        let thumbSrc = objectUrl;
+                        try {
+                            const tc = document.createElement('canvas');
+                            tc.width = Math.min(imgEl.naturalWidth || 200, 320);
+                            tc.height = Math.min(imgEl.naturalHeight || 200, 320);
+                            const tctx = tc.getContext('2d');
+                            if (tctx) {
+                                tctx.drawImage(imgEl, 0, 0, tc.width, tc.height);
+                                thumbSrc = tc.toDataURL('image/jpeg', 0.85);
+                            }
+                        } catch (_) {
+                            thumbSrc = objectUrl;
+                        }
+                        try { URL.revokeObjectURL(objectUrl); } catch (_) {}
+                        finalizeLoadedImage(imgEl, thumbSrc);
+                    };
+                    imgEl.onerror = () => {
+                        try { URL.revokeObjectURL(objectUrl); } catch (_) {}
+                        decodeWithFileReader();
+                    };
+                    imgEl.src = objectUrl;
+                } else {
+                    decodeWithFileReader();
+                }
+            });
+        }
+
+        // =====================================================================
+        // TOAST & CLIPBOARD HELPERS
+        // =====================================================================
+        function pushToast(message, tone = 'info') {
+            const stack = document.getElementById('toastStack');
+            if (!stack) return;
+            const el = document.createElement('div');
+            const palette = {
+                info: 'bg-workbench-900 border-workbench-700 text-slate-100',
+                success: 'bg-emerald-950/95 border-emeraldcv-500/50 text-emerald-100',
+                warn: 'bg-amber-950/95 border-mango-500/50 text-amber-100',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-100'
+            };
+            const iconMap = {
+                info: 'fa-circle-info text-mango-400',
+                success: 'fa-circle-check text-emeraldcv-400',
+                warn: 'fa-triangle-exclamation text-mango-400',
+                error: 'fa-circle-xmark text-rose-400'
+            };
+            el.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2.5 transition-all duration-300 opacity-0 translate-y-2 ${palette[tone] || palette.info}`;
+            el.innerHTML = `<i class="fa-solid ${iconMap[tone] || iconMap.info}"></i><span>${message}</span>`;
+            stack.appendChild(el);
+
+            requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        function copyTextSafe(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                pushToast(successMsg, 'success');
+            } catch (err) {
+                pushToast('Copy failed in this browser context.', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function copyConsoleText() {
+            const text = document.getElementById('consoleLogPre').textContent || '';
+            if (!text.trim()) return;
+            copyTextSafe(text, 'Console analysis output copied to clipboard.');
+        }
+
+        function copyNotebookSnippet() {
+            const code = document.getElementById('notebookCodePre').textContent || '';
+            copyTextSafe(code, 'Colab/Gradio Python code copied to clipboard.');
+        }
+
+        // =====================================================================
+        // RGB -> OPENCV HSV CONVERSION (H: [0..180], S: [0..255], V: [0..255])
+        // =====================================================================
+        function rgbToOpenCvHsv(r, g, b) {
+            const rf = r / 255;
+            const gf = g / 255;
+            const bf = b / 255;
+            const cMax = Math.max(rf, gf, bf);
+            const cMin = Math.min(rf, gf, bf);
+            const delta = cMax - cMin;
+
+            let hDeg = 0;
+            if (delta > 0) {
+                if (cMax === rf) {
+                    hDeg = 60 * (((gf - bf) / delta) % 6);
+                } else if (cMax === gf) {
+                    hDeg = 60 * (((bf - rf) / delta) + 2);
+                } else {
+                    hDeg = 60 * (((rf - gf) / delta) + 4);
+                }
+            }
+            if (hDeg < 0) hDeg += 360;
+
+            const hCv = Math.round(hDeg / 2) % 181;
+            const sCv = cMax === 0 ? 0 : Math.round((delta / cMax) * 255);
+            const vCv = Math.round(cMax * 255);
+
+            return [hCv, sCv, vCv];
+        }
+
+        // =====================================================================
+        // MORPHOLOGICAL 5x5 OPEN & CLOSE ON BINARY MASK (500x500)
+        // =====================================================================
+        function dilate5x5(mask, w, h) {
+            const out = new Uint8Array(w * h);
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    let hit = 0;
+                    for (let dy = -2; dy <= 2 && !hit; dy++) {
+                        const ny = y + dy;
+                        if (ny < 0 || ny >= h) continue;
+                        const rowOff = ny * w;
+                        for (let dx = -2; dx <= 2; dx++) {
+                            const nx = x + dx;
+                            if (nx >= 0 && nx < w && mask[rowOff + nx] === 1) {
+                                hit = 1;
+                                break;
+                            }
+                        }
+                    }
+                    out[y * w + x] = hit;
+                }
+            }
+            return out;
+        }
+
+        function erode5x5(mask, w, h) {
+            const out = new Uint8Array(w * h);
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    let allSet = 1;
+                    for (let dy = -2; dy <= 2 && allSet; dy++) {
+                        const ny = y + dy;
+                        if (ny < 0 || ny >= h) {
+                            allSet = 0;
+                            break;
+                        }
+                        const rowOff = ny * w;
+                        for (let dx = -2; dx <= 2; dx++) {
+                            const nx = x + dx;
+                            if (nx < 0 || nx >= w || mask[rowOff + nx] !== 1) {
+                                allSet = 0;
+                                break;
+                            }
+                        }
+                    }
+                    out[y * w + x] = allSet;
+                }
+            }
+            return out;
+        }
+
+        function morphOpenClose5x5(mask, w, h) {
+            const opened = dilate5x5(erode5x5(mask, w, h), w, h);
+            return erode5x5(dilate5x5(opened, w, h), w, h);
+        }
+
+        // =====================================================================
+        // EXACT 500x500 OPENCV / NUMPY COMPUTER VISION PIPELINE
+        // =====================================================================
+        function runMangoCvPipeline(sourceImg, options = {}) {
+            const wDiv = options.wrinkleDivisor ?? wrinkleDivisor;
+            const dVMax = options.defectVMax ?? defectVMax;
+
+            const workCanvas = document.createElement('canvas');
+            workCanvas.width = CV_SIZE;
+            workCanvas.height = CV_SIZE;
+            const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+            workCtx.drawImage(sourceImg, 0, 0, CV_SIZE, CV_SIZE);
+
+            const origImageData = workCtx.getImageData(0, 0, CV_SIZE, CV_SIZE);
+            const origPixels = new Uint8ClampedArray(origImageData.data);
+
+            const totalPx = CV_SIZE * CV_SIZE;
+            const gray = new Float32Array(totalPx);
+            const hueArr = new Uint8Array(totalPx);
+            const satArr = new Uint8Array(totalPx);
+            const valArr = new Uint8Array(totalPx);
+            const rawFruitMask = new Uint8Array(totalPx);
+
+            let warmOrGreenFruitPx = 0;
+            let blushOrBrownMangoPx = 0;
+            let saturatedOrganicPx = 0;
+            let nonMangoColorPx = 0;
+            let humanSkinPx = 0;
+            let centerMangoPx = 0;
+            let centerTotalPx = 0;
+            let highEdgePx = 0;
+
+            for (let i = 0; i < totalPx; i++) {
+                const idx = i * 4;
+                const px = i % CV_SIZE;
+                const py = (i - px) / CV_SIZE;
+                const r = origPixels[idx];
+                const g = origPixels[idx + 1];
+                const b = origPixels[idx + 2];
+
+                gray[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+
+                const [h, s, v] = rgbToOpenCvHsv(r, g, b);
+                hueArr[i] = h;
+                satArr[i] = s;
+                valArr[i] = v;
+
+                const isBg = (h <= 180 && s <= 35 && v >= 210);
+                rawFruitMask[i] = isBg ? 0 : 1;
+
+                const inRipeHue = (h >= 12 && h <= 36 && s >= 45 && v >= 45);
+                const inUnripeHue = (h >= 36 && h <= 86 && s >= 40 && v >= 40);
+                const inMangoBlushOrLesion = (
+                    ((h <= 11 || h >= 172) && s >= 40 && v >= 30 && v <= 210) ||
+                    (h <= 30 && s >= 25 && v >= 10 && v <= dVMax)
+                );
+
+                // Skin-like warm low-hue tones (arms, legs, face in sports/people photos)
+                if (h <= 22 && s >= 25 && s <= 155 && v >= 95 && v <= 245 && r > g && g >= b * 0.85) {
+                    humanSkinPx++;
+                }
+
+                const isMangoSurface = (inRipeHue || inUnripeHue || (!isBg && inMangoBlushOrLesion));
+                if (inRipeHue || inUnripeHue) {
+                    warmOrGreenFruitPx++;
+                } else if (!isBg && inMangoBlushOrLesion) {
+                    blushOrBrownMangoPx++;
+                } else if (!isBg && s >= 45 && v >= 35) {
+                    nonMangoColorPx++;
+                }
+                if (s >= 40 && v >= 25 && v <= 245) {
+                    saturatedOrganicPx++;
+                }
+
+                const inCenterBox = (px >= 110 && px <= 390 && py >= 100 && py <= 400);
+                if (inCenterBox) {
+                    centerTotalPx++;
+                    if (isMangoSurface) {
+                        centerMangoPx++;
+                    }
+                }
+            }
+
+            let fruitMask = morphOpenClose5x5(rawFruitMask, CV_SIZE, CV_SIZE);
+            const mainRegion = findLargestConnectedRegion(fruitMask, CV_SIZE, CV_SIZE);
+            let fruitArea = 0;
+            for (let i = 0; i < totalPx; i++) {
+                if (fruitMask[i] === 1) fruitArea++;
+            }
+
+            let usedFallbackMask = false;
+            if (fruitArea < 2000) {
+                fruitMask = new Uint8Array(totalPx).fill(1);
+                fruitArea = totalPx;
+                usedFallbackMask = true;
+            }
+
+            const defectMask = new Uint8Array(totalPx);
+            const ripeMask = new Uint8Array(totalPx);
+            const unripeMask = new Uint8Array(totalPx);
+
+            let defectCount = 0;
+            let ripeCount = 0;
+            let unripeCount = 0;
+
+            for (let i = 0; i < totalPx; i++) {
+                if (fruitMask[i] !== 1) continue;
+                const h = hueArr[i];
+                const s = satArr[i];
+                const v = valArr[i];
+
+                const isDarkLesion = (h >= 0 && h <= 30 && s >= 20 && s <= 255 && v >= 10 && v <= dVMax);
+                const isNecroticCharcoal = (s < 35 && v >= 12 && v <= Math.max(45, dVMax - 18));
+
+                if (isDarkLesion || isNecroticCharcoal) {
+                    defectMask[i] = 1;
+                    defectCount++;
+                }
+                if (h >= 12 && h <= 35 && s >= 45 && s <= 255 && v >= 50 && v <= 255) {
+                    ripeMask[i] = 1;
+                    ripeCount++;
+                }
+                if (h >= 35 && h <= 85 && s >= 40 && s <= 255 && v >= 40 && v <= 255) {
+                    unripeMask[i] = 1;
+                    unripeCount++;
+                }
+            }
+
+            const defectPct = (defectCount / fruitArea) * 100.0;
+            const ripePct = (ripeCount / fruitArea) * 100.0;
+            const unripePct = (unripeCount / fruitArea) * 100.0;
+
+            let lapSum = 0;
+            let lapSamples = 0;
+            for (let y = 1; y < CV_SIZE - 1; y++) {
+                const rowOff = y * CV_SIZE;
+                for (let x = 1; x < CV_SIZE - 1; x++) {
+                    const idx = rowOff + x;
+                    if (fruitMask[idx] === 1) {
+                        const lapVal = Math.abs(
+                            4 * gray[idx] -
+                            gray[idx - 1] -
+                            gray[idx + 1] -
+                            gray[idx - CV_SIZE] -
+                            gray[idx + CV_SIZE]
+                        );
+                        lapSum += lapVal;
+                        lapSamples++;
+                        if (lapVal > 28) {
+                            highEdgePx++;
+                        }
+                    }
+                }
+            }
+
+            const textureScore = lapSamples > 0 ? (lapSum / lapSamples) : 0.0;
+            const wrinkleIndex = Math.min(100.0, Math.max(0.0, (textureScore / wDiv) * 100.0));
+
+            const coreMangoHueShare = (warmOrGreenFruitPx / Math.max(1, fruitArea)) * 100.0;
+            const totalMangoPeelShare = ((warmOrGreenFruitPx + blushOrBrownMangoPx) / Math.max(1, fruitArea)) * 100.0;
+            const nonMangoHueShare = (nonMangoColorPx / Math.max(1, fruitArea)) * 100.0;
+            const centerMangoShare = (centerMangoPx / Math.max(1, centerTotalPx)) * 100.0;
+            const highEdgeShare = (highEdgePx / Math.max(1, lapSamples)) * 100.0;
+            const skinShare = (humanSkinPx / Math.max(1, fruitArea)) * 100.0;
+            const organicShare = (saturatedOrganicPx / totalPx) * 100.0;
+            const fruitCoveragePct = (fruitArea / totalPx) * 100.0;
+
+            const boxW = Math.max(1, mainRegion.w);
+            const boxH = Math.max(1, mainRegion.h);
+            const aspectRatio = Math.max(boxW / boxH, boxH / boxW);
+            const bboxArea = boxW * boxH;
+            const fillRatio = mainRegion.area / Math.max(1, bboxArea);
+            const isScatteredScene = (
+                mainRegion.area < fruitArea * 0.28 ||
+                aspectRatio > 2.35 ||
+                fillRatio < 0.34
+            );
+
+            const isLikelyNonMango = (
+                options.forceNonMango === true ||
+                coreMangoHueShare < 16.0 ||
+                totalMangoPeelShare < 32.0 ||
+                centerMangoShare < 34.0 ||
+                nonMangoHueShare > totalMangoPeelShare * 0.68 ||
+                (skinShare > 3.5 && coreMangoHueShare < 26.0) ||
+                (highEdgeShare > 24.0 && coreMangoHueShare < 28.0) ||
+                (isScatteredScene && coreMangoHueShare < 28.0) ||
+                organicShare < 10.0
+            );
+
+            const nonMangoReason = isLikelyNonMango
+                ? `NOT A MANGO IMAGE — Mango peel hue coverage is only ${coreMangoHueShare.toFixed(1)}% (center match: ${centerMangoShare.toFixed(1)}%, non-mango hues: ${nonMangoHueShare.toFixed(1)}%, ROI coverage: ${fruitCoveragePct.toFixed(1)}%). Please upload a clear mango fruit photo.`
+                : '';
+
+            const defectBoxes = findDefectRegions(defectMask, CV_SIZE, CV_SIZE);
+            const isAbnormalMango = !isLikelyNonMango && (defectPct >= 2.2 || defectBoxes.length >= 1 || wrinkleIndex >= 55.0);
+
+            let externalStatus = 'Abnormal / Heavy Dark Spots & Decay';
+            if (defectPct < 2.2 && defectBoxes.length === 0 && wrinkleIndex < 55.0) {
+                externalStatus = 'Normal / Fresh & Clean Surface';
+            } else if (defectPct < 8.5 && wrinkleIndex < 78.0) {
+                externalStatus = 'Abnormal / Mild Dark Spots or Texture Shift';
+            }
+
+            const externalStress = Math.min(
+                100.0,
+                (ripePct * 0.35) + (defectPct * 3.8) + (wrinkleIndex * 0.28)
+            );
+
+            let internalStatus = '';
+            let firmness = '';
+            let sugarLevel = '';
+            let rawShelfLife = 0;
+
+            if (unripePct >= ripePct && defectPct < 3.5 && defectBoxes.length === 0) {
+                internalStatus = 'Firm & Tangy (Low Sugar / Unripe Core)';
+                firmness = 'High';
+                sugarLevel = 'Low';
+                rawShelfLife = 9.0 - (defectPct * 0.5) - (wrinkleIndex * 0.02);
+            } else if (externalStress < 48.0 && defectPct < 3.0 && defectBoxes.length === 0) {
+                internalStatus = 'Sweet & Juicy (Peak Ripeness)';
+                firmness = 'Medium-High';
+                sugarLevel = 'Optimal';
+                rawShelfLife = 5.0 - (defectPct * 0.5) - (wrinkleIndex * 0.02);
+            } else {
+                internalStatus = 'Abnormal / Internal Bruise & Rot Risk';
+                firmness = 'Low (Soft / Damaged)';
+                sugarLevel = 'High / Fermenting';
+                rawShelfLife = 2.2 - (defectPct * 0.25) - (wrinkleIndex * 0.01);
+            }
+
+            const clampedShelf = Math.max(0.5, Math.min(12.0, rawShelfLife));
+            const shelfLifeDays = Math.round(clampedShelf * 10) / 10;
+
+            const visData = new ImageData(new Uint8ClampedArray(origPixels), CV_SIZE, CV_SIZE);
+            const maskData = new ImageData(CV_SIZE, CV_SIZE);
+            const vPx = visData.data;
+            const mPx = maskData.data;
+
+            for (let i = 0; i < totalPx; i++) {
+                const idx = i * 4;
+                if (defectMask[i] === 1) {
+                    vPx[idx] = 255;
+                    vPx[idx + 1] = 0;
+                    vPx[idx + 2] = 0;
+                    vPx[idx + 3] = 255;
+                }
+
+                if (fruitMask[i] === 0) {
+                    mPx[idx] = 15;
+                    mPx[idx + 1] = 23;
+                    mPx[idx + 2] = 42;
+                    mPx[idx + 3] = 255;
+                } else if (defectMask[i] === 1) {
+                    mPx[idx] = 255;
+                    mPx[idx + 1] = 30;
+                    mPx[idx + 2] = 30;
+                    mPx[idx + 3] = 255;
+                } else if (ripeMask[i] === 1) {
+                    mPx[idx] = 245;
+                    mPx[idx + 1] = 158;
+                    mPx[idx + 2] = 11;
+                    mPx[idx + 3] = 255;
+                } else if (unripeMask[i] === 1) {
+                    mPx[idx] = 16;
+                    mPx[idx + 1] = 185;
+                    mPx[idx + 2] = 129;
+                    mPx[idx + 3] = 255;
+                } else {
+                    mPx[idx] = 148;
+                    mPx[idx + 1] = 163;
+                    mPx[idx + 2] = 184;
+                    mPx[idx + 3] = 255;
+                }
+            }
+
+            const visCanvas = document.createElement('canvas');
+            visCanvas.width = CV_SIZE;
+            visCanvas.height = CV_SIZE;
+            const visCtx = visCanvas.getContext('2d');
+            visCtx.putImageData(visData, 0, 0);
+
+            if (isLikelyNonMango) {
+                visCtx.fillStyle = 'rgba(127, 17, 29, 0.90)';
+                visCtx.fillRect(6, 8, 488, 84);
+                visCtx.strokeStyle = '#ff4d4d';
+                visCtx.lineWidth = 2;
+                visCtx.strokeRect(6, 8, 488, 84);
+
+                visCtx.font = 'bold 17px "Times New Roman", Times, serif';
+                visCtx.textBaseline = 'alphabetic';
+                visCtx.fillStyle = '#FF5555';
+                visCtx.fillText('STATUS: NOT A MANGO IMAGE', 14, 32);
+
+                visCtx.font = 'bold 14px "Times New Roman", Times, serif';
+                visCtx.fillStyle = '#FFD166';
+                visCtx.fillText(`Mango Peel Match: ${coreMangoHueShare.toFixed(1)}% (Too Low)`, 14, 56);
+
+                visCtx.fillStyle = '#FFFFFF';
+                visCtx.fillText('Please upload a valid mango fruit photo', 14, 80);
+            } else {
+                defectBoxes.forEach((box, bIdx) => {
+                    visCtx.strokeStyle = '#FF2A2A';
+                    visCtx.lineWidth = 2.5;
+                    visCtx.strokeRect(box.x1, box.y1, box.w, box.h);
+
+                    const tag = `DEFECT #${bIdx + 1}`;
+                    visCtx.font = 'bold 12px "Times New Roman", Times, serif';
+                    const tagW = visCtx.measureText(tag).width + 8;
+                    const tagY = box.y1 > 106 ? box.y1 - 16 : box.y2 + 2;
+                    visCtx.fillStyle = 'rgba(185, 28, 28, 0.92)';
+                    visCtx.fillRect(box.x1, tagY, tagW, 15);
+                    visCtx.fillStyle = '#FFFFFF';
+                    visCtx.fillText(tag, box.x1 + 4, tagY + 12);
+                });
+
+                visCtx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+                visCtx.fillRect(6, 8, 456, 84);
+
+                visCtx.font = 'bold 16px "Times New Roman", Times, serif';
+                visCtx.textBaseline = 'alphabetic';
+
+                visCtx.fillStyle = isAbnormalMango ? '#FF5252' : '#00FF00';
+                visCtx.fillText(
+                    isAbnormalMango ? `STATUS: ABNORMAL MANGO (${externalStatus})` : `Ext: ${externalStatus}`,
+                    10,
+                    28
+                );
+
+                visCtx.fillStyle = 'rgb(255, 220, 0)';
+                visCtx.fillText(`Int: ${firmness} | ${sugarLevel}`, 10, 55);
+
+                visCtx.fillStyle = '#00FFFF';
+                visCtx.fillText(`Shelf Life: ~${shelfLifeDays.toFixed(1)} days | Defect: ${defectPct.toFixed(2)}%`, 10, 82);
+            }
+
+            const origCanvas = document.createElement('canvas');
+            origCanvas.width = CV_SIZE;
+            origCanvas.height = CV_SIZE;
+            origCanvas.getContext('2d').putImageData(origImageData, 0, 0);
+
+            const maskCanvas = document.createElement('canvas');
+            maskCanvas.width = CV_SIZE;
+            maskCanvas.height = CV_SIZE;
+            maskCanvas.getContext('2d').putImageData(maskData, 0, 0);
+
+            const consoleText = isLikelyNonMango
+                ? [
+                    '=== SOFTWARE-ONLY FRUIT ANALYSIS ===',
+                    'Detection Result : NOT A MANGO IMAGE',
+                    `  - Mango Peel Hue Match : ${coreMangoHueShare.toFixed(1)}% | Non-Mango Hue: ${nonMangoHueShare.toFixed(1)}%`,
+                    'External Quality : Not Applicable (Not a Mango Image)',
+                    'Internal Quality : Not Applicable (Not a Mango Image)',
+                    'Shelf Life       : N/A — Please upload a mango fruit image'
+                ].join('\n')
+                : [
+                    '=== SOFTWARE-ONLY FRUIT ANALYSIS ===',
+                    `Mango Condition  : ${isAbnormalMango ? 'ABNORMAL MANGO DETECTED' : 'NORMAL HEALTHY MANGO'}`,
+                    `External Quality : ${externalStatus}`,
+                    `  - Defect Area  : ${defectPct.toFixed(2)}% (${defectBoxes.length} marked spot(s)) | Wrinkle Index: ${wrinkleIndex.toFixed(1)}/100`,
+                    `Internal Quality : ${internalStatus}`,
+                    `  - Inferred Firmness: ${firmness} | Sugar Trend: ${sugarLevel}`,
+                    `Shelf Life       : ~${shelfLifeDays.toFixed(1)} days remaining`
+                ].join('\n');
+
+            return {
+                width: CV_SIZE,
+                height: CV_SIZE,
+                fruitArea,
+                usedFallbackMask,
+                isLikelyNonMango,
+                isAbnormalMango,
+                defectBoxesCount: defectBoxes.length,
+                nonMangoReason,
+                defectPct,
+                wrinkleIndex,
+                textureScore,
+                ripePct,
+                unripePct,
+                externalStatus,
+                displayExternalStatus: isLikelyNonMango ? 'NOT A MANGO IMAGE' : externalStatus,
+                externalStress,
+                internalStatus: isLikelyNonMango ? 'Not Applicable (Not a Mango Image)' : internalStatus,
+                firmness: isLikelyNonMango ? 'N/A' : firmness,
+                sugarLevel: isLikelyNonMango ? 'N/A' : sugarLevel,
+                shelfLifeDays,
+                consoleText,
+                gradioExternal: isLikelyNonMango
+                    ? `NOT A MANGO IMAGE (Mango Hue Match: ${coreMangoHueShare.toFixed(1)}%)`
+                    : `${isAbnormalMango ? '[ABNORMAL] ' : ''}${externalStatus} | Defect Area: ${defectPct.toFixed(2)}% | Wrinkle Index: ${wrinkleIndex.toFixed(1)}/100`,
+                gradioInternal: isLikelyNonMango
+                    ? 'Not Applicable — Uploaded image is not a mango'
+                    : `${internalStatus} | Firmness: ${firmness} | Sugar Trend: ${sugarLevel}`,
+                gradioShelfLife: isLikelyNonMango
+                    ? 'N/A (Not a Mango Image)'
+                    : `~${shelfLifeDays.toFixed(1)} days remaining`,
+                visCanvas,
+                origCanvas,
+                maskCanvas
+            };
+        }
+
+        function findLargestConnectedRegion(mask, w, h) {
+            const visited = new Uint8Array(w * h);
+            let best = { area: 0, w: w, h: h };
+            const stack = [];
+
+            for (let y = 0; y < h; y += 2) {
+                for (let x = 0; x < w; x += 2) {
+                    const startIdx = y * w + x;
+                    if (mask[startIdx] !== 1 || visited[startIdx] === 1) continue;
+
+                    let minX = x, maxX = x, minY = y, maxY = y, area = 0;
+                    visited[startIdx] = 1;
+                    stack.push(startIdx);
+
+                    while (stack.length > 0) {
+                        const idx = stack.pop();
+                        const cx = idx % w;
+                        const cy = (idx - cx) / w;
+                        area += 4;
+                        if (cx < minX) minX = cx;
+                        if (cx > maxX) maxX = cx;
+                        if (cy < minY) minY = cy;
+                        if (cy > maxY) maxY = cy;
+
+                        const neighbors = [
+                            cy > 1 ? idx - w * 2 : -1,
+                            cy < h - 2 ? idx + w * 2 : -1,
+                            cx > 1 ? idx - 2 : -1,
+                            cx < w - 2 ? idx + 2 : -1
+                        ];
+                        for (let n = 0; n < 4; n++) {
+                            const nIdx = neighbors[n];
+                            if (nIdx >= 0 && mask[nIdx] === 1 && visited[nIdx] === 0) {
+                                visited[nIdx] = 1;
+                                stack.push(nIdx);
+                            }
+                        }
+                    }
+
+                    if (area > best.area) {
+                        best = {
+                            area,
+                            w: Math.max(1, maxX - minX + 2),
+                            h: Math.max(1, maxY - minY + 2)
+                        };
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        function findDefectRegions(defectMask, w, h) {
+            const visited = new Uint8Array(w * h);
+            const boxes = [];
+            const stack = [];
+
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const startIdx = y * w + x;
+                    if (defectMask[startIdx] !== 1 || visited[startIdx] === 1) continue;
+
+                    let minX = x, maxX = x, minY = y, maxY = y, area = 0;
+                    visited[startIdx] = 1;
+                    stack.push(startIdx);
+
+                    while (stack.length > 0) {
+                        const idx = stack.pop();
+                        const cx = idx % w;
+                        const cy = (idx - cx) / w;
+                        area++;
+                        if (cx < minX) minX = cx;
+                        if (cx > maxX) maxX = cx;
+                        if (cy < minY) minY = cy;
+                        if (cy > maxY) maxY = cy;
+
+                        for (let dy = -1; dy <= 1; dy++) {
+                            const ny = cy + dy;
+                            if (ny < 0 || ny >= h) continue;
+                            for (let dx = -1; dx <= 1; dx++) {
+                                const nx = cx + dx;
+                                if (nx < 0 || nx >= w) continue;
+                                const nIdx = ny * w + nx;
+                                if (defectMask[nIdx] === 1 && visited[nIdx] === 0) {
+                                    visited[nIdx] = 1;
+                                    stack.push(nIdx);
+                                }
+                            }
+                        }
+                    }
+
+                    if (area >= 95) {
+                        const pad = 4;
+                        const x1 = Math.max(2, minX - pad);
+                        const y1 = Math.max(2, minY - pad);
+                        const x2 = Math.min(w - 3, maxX + pad);
+                        const y2 = Math.min(h - 3, maxY + pad);
+                        boxes.push({ x1, y1, x2, y2, w: x2 - x1, h: y2 - y1, area });
+                    }
+                }
+            }
+
+            boxes.sort((a, b) => b.area - a.area);
+            return boxes.slice(0, 6);
+        }
+
+        // =====================================================================
+        // REALISTIC SYNTHETIC MANGO & NON-MANGO PRESET GENERATORS
+        // =====================================================================
+        function createPresetImage(type) {
+            const c = document.createElement('canvas');
+            c.width = 500;
+            c.height = 500;
+            const ctx = c.getContext('2d');
+            if (!ctx) return c;
+
+            if (type === 'non_mango') {
+                ctx.fillStyle = '#f4f6f8';
+                ctx.fillRect(0, 0, 500, 500);
+
+                ctx.fillStyle = 'rgba(20, 25, 35, 0.14)';
+                ctx.beginPath();
+                ctx.ellipse(250, 405, 115, 18, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.arc(215, 265, 105, 0, Math.PI * 2);
+                ctx.arc(285, 265, 105, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#4a2c18';
+                ctx.lineWidth = 8;
+                ctx.beginPath();
+                ctx.moveTo(250, 175);
+                ctx.quadraticCurveTo(255, 130, 272, 115);
+                ctx.stroke();
+
+                ctx.fillStyle = '#16a34a';
+                ctx.beginPath();
+                ctx.ellipse(285, 138, 28, 12, -0.4, 0, Math.PI * 2);
+                ctx.fill();
+
+                return c;
+            }
+
+            ctx.fillStyle = '#f4f6f8';
+            ctx.fillRect(0, 0, 500, 500);
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(20, 25, 35, 0.16)';
+            ctx.beginPath();
+            ctx.ellipse(255, 418, 125, 22, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(250, 82);
+            ctx.bezierCurveTo(355, 82, 392, 185, 368, 295);
+            ctx.bezierCurveTo(348, 385, 285, 422, 238, 416);
+            ctx.bezierCurveTo(175, 408, 128, 335, 136, 232);
+            ctx.bezierCurveTo(143, 138, 188, 82, 250, 82);
+            ctx.closePath();
+            ctx.clip();
+
+            const grad = ctx.createLinearGradient(130, 80, 380, 420);
+            if (type === 'unripe') {
+                grad.addColorStop(0, '#4d9c28');
+                grad.addColorStop(0.65, '#3b821e');
+                grad.addColorStop(1, '#65a332');
+            } else if (type === 'ripe') {
+                grad.addColorStop(0, '#f59e0b');
+                grad.addColorStop(0.55, '#eab308');
+                grad.addColorStop(1, '#ef6c2f');
+            } else {
+                grad.addColorStop(0, '#d97706');
+                grad.addColorStop(0.6, '#ca8a04');
+                grad.addColorStop(1, '#9a3412');
+            }
+            ctx.fillStyle = grad;
+            ctx.fillRect(120, 70, 280, 360);
+
+            let seed = type === 'unripe' ? 101 : (type === 'ripe' ? 202 : 303);
+            const rand = () => {
+                seed = (seed * 1664525 + 1013904223) % 4294967296;
+                return seed / 4294967296;
+            };
+
+            const lineCount = type === 'unripe' ? 45 : (type === 'ripe' ? 95 : 230);
+            for (let i = 0; i < lineCount; i++) {
+                const x1 = 140 + rand() * 230;
+                const y1 = 95 + rand() * 310;
+                const len = type === 'overripe' ? 12 + rand() * 18 : 4 + rand() * 7;
+                const ang = rand() * Math.PI * 2;
+                ctx.strokeStyle = type === 'overripe'
+                    ? 'rgba(55, 22, 10, 0.28)'
+                    : 'rgba(255, 255, 255, 0.08)';
+                ctx.lineWidth = type === 'overripe' ? 1.5 : 1;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x1 + Math.cos(ang) * len, y1 + Math.sin(ang) * len);
+                ctx.stroke();
+            }
+
+            const spotCount = type === 'unripe' ? 2 : (type === 'ripe' ? 5 : 26);
+            for (let s = 0; s < spotCount; s++) {
+                const sx = 165 + rand() * 185;
+                const sy = 125 + rand() * 255;
+                const sr = type === 'overripe' ? 6 + rand() * 11 : 2 + rand() * 2.5;
+                ctx.fillStyle = 'rgba(24, 10, 6, 0.88)';
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const sheen = ctx.createRadialGradient(210, 155, 8, 210, 155, 95);
+            sheen.addColorStop(0, 'rgba(255, 255, 255, 0.25)');
+            sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = sheen;
+            ctx.fillRect(130, 80, 250, 330);
+
+            ctx.restore();
+
+            ctx.fillStyle = '#5c4028';
+            ctx.fillRect(241, 63, 18, 24);
+
+            return c;
+        }
+
+        function loadSamplePreset(presetKey) {
+            try {
+                const labels = {
+                    ripe: 'sample_normal_mango.png',
+                    unripe: 'sample_raw_green.png',
+                    overripe: 'sample_abnormal_mango.png',
+                    non_mango: 'sample_non_mango_apple.png'
+                };
+                const sampleCanvas = createPresetImage(presetKey);
+                let thumbUrl = '';
+                try {
+                    thumbUrl = sampleCanvas.toDataURL('image/png');
+                } catch (_) {
+                    thumbUrl = '';
+                }
+                const item = {
+                    id: 'preset_' + presetKey + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                    name: labels[presetKey] || 'sample_mango.png',
+                    dataUrl: thumbUrl,
+                    imgElement: sampleCanvas,
+                    forceNonMango: presetKey === 'non_mango',
+                    result: null
+                };
+                batchItems.push(item);
+                selectItem(item.id);
+            } catch (err) {
+                console.error(err);
+                pushToast('Could not generate sample preset.', 'error');
+            }
+        }
+
+        function selectItem(itemId) {
+            const item = batchItems.find(x => x.id === itemId);
+            if (!item) return;
+
+            activeItemId = itemId;
+            byId('emptyDropPrompt').classList.add('hidden');
+            byId('canvasStage').classList.remove('hidden');
+            byId('canvasStage').classList.add('flex');
+            byId('currentFileLabel').textContent = item.name;
+
+            const sweep = byId('scanSweepOverlay');
+            sweep.classList.remove('hidden');
+
+            setTimeout(() => {
+                try {
+                    if (!item.result) {
+                        item.result = runMangoCvPipeline(item.imgElement, {
+                            wrinkleDivisor,
+                            defectVMax,
+                            forceNonMango: item.forceNonMango
+                        });
+                    }
+                    renderActiveItemUI(item);
+                    renderBatchStrip();
+                    renderComparisonMatrix();
+                    updateHeaderTelemetry();
+                } finally {
+                    sweep.classList.add('hidden');
+                }
+            }, 140);
+        }
+
+        function rerunActiveAnalysis() {
+            const item = batchItems.find(x => x.id === activeItemId);
+            if (!item) return;
+            item.result = null;
+            selectItem(item.id);
+        }
+
+        function handleCalibrationChange() {
+            wrinkleDivisor = Number(byId('wrinkleDivisorInput').value);
+            defectVMax = Number(byId('defectVMaxInput').value);
+            byId('wrinkleDivisorVal').textContent = wrinkleDivisor.toFixed(1);
+            byId('defectVMaxVal').textContent = defectVMax;
+
+            batchItems.forEach(item => {
+                item.result = runMangoCvPipeline(item.imgElement, {
+                    wrinkleDivisor,
+                    defectVMax,
+                    forceNonMango: item.forceNonMango
+                });
+            });
+
+            const active = batchItems.find(x => x.id === activeItemId);
+            if (active) {
+                renderActiveItemUI(active);
+                renderBatchStrip();
+                renderComparisonMatrix();
+                updateHeaderTelemetry();
+            }
+        }
+
+        function resetCalibrationDefaults() {
+            byId('wrinkleDivisorInput').value = 35;
+            byId('defectVMaxInput').value = 85;
+            handleCalibrationChange();
+            pushToast('Reset CV thresholds to defaults (Wrinkle / 35.0, Defect V <= 85).', 'info');
+        }
+
+        function setCanvasViewMode(mode) {
+            canvasViewMode = mode;
+            ['vis', 'orig', 'mask'].forEach(m => {
+                const btn = byId(
+                    m === 'vis' ? 'viewVisBtn' : (m === 'orig' ? 'viewOrigBtn' : 'viewMaskBtn')
+                );
+                if (m === mode) {
+                    btn.className = 'cursor-pointer px-2.5 py-1 rounded-md bg-emeraldcv-500/20 text-emeraldcv-400 font-bold transition';
+                } else {
+                    btn.className = 'cursor-pointer px-2.5 py-1 rounded-md text-slate-400 transition';
+                }
+            });
+
+            const active = batchItems.find(x => x.id === activeItemId);
+            if (active && active.result) {
+                paintCanvasForMode(active.result);
+            }
+        }
+
+        function paintCanvasForMode(res) {
+            if (!cvCtx) return;
+            cvCtx.clearRect(0, 0, CV_SIZE, CV_SIZE);
+            if (canvasViewMode === 'orig') {
+                cvCtx.drawImage(res.origCanvas, 0, 0);
+            } else if (canvasViewMode === 'mask') {
+                cvCtx.drawImage(res.maskCanvas, 0, 0);
+            } else {
+                cvCtx.drawImage(res.visCanvas, 0, 0);
+            }
+        }
+
+        function downloadAnnotatedCanvas() {
+            const active = batchItems.find(x => x.id === activeItemId);
+            if (!active || !active.result || !cvCanvas) return;
+            const link = document.createElement('a');
+            const baseName = active.name.replace(/\.[^/.]+$/, '');
+            link.download = `${baseName}_cv_${canvasViewMode}_500x500.png`;
+            link.href = cvCanvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            pushToast(`Saved ${link.download}`, 'success');
+        }
+
+        // =====================================================================
+        // RENDER RESULTS, BATCH STRIP, COMPARISON MATRIX & TELEMETRY
+        // =====================================================================
+        function renderActiveItemUI(item) {
+            const res = item.result;
+            if (!res) return;
+
+            paintCanvasForMode(res);
+
+            byId('canvasResolutionBadge').textContent =
+                `Canvas: 500x500 | ROI: ${res.fruitArea.toLocaleString()} px${res.usedFallbackMask ? ' (Full)' : ''}`;
+
+            byId('resultsPlaceholder').classList.add('hidden');
+            byId('resultsPanel').classList.remove('hidden');
+            byId('resultsPanel').classList.add('flex');
+
+            const warnCard = byId('nonMangoWarningCard');
+            const subjBadge = byId('subjectBadge');
+            if (res.isLikelyNonMango) {
+                warnCard.classList.remove('hidden');
+                byId('nonMangoReasonText').textContent = res.nonMangoReason;
+                subjBadge.className = 'text-[11px] px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold';
+                subjBadge.textContent = 'NOT A MANGO IMAGE';
+            } else if (res.isAbnormalMango) {
+                warnCard.classList.add('hidden');
+                subjBadge.className = 'text-[11px] px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold';
+                subjBadge.textContent = `ABNORMAL MANGO (${res.defectBoxesCount} DEFECT MARKER${res.defectBoxesCount === 1 ? '' : 'S'})`;
+            } else {
+                warnCard.classList.add('hidden');
+                subjBadge.className = 'text-[11px] px-2 py-0.5 rounded-md bg-emeraldcv-500/15 text-emeraldcv-400 border border-emeraldcv-500/30';
+                subjBadge.textContent = 'NORMAL MANGO VERIFIED';
+            }
+
+            byId('consoleLogPre').textContent = res.consoleText;
+            byId('gradioExternalText').textContent = res.gradioExternal;
+            byId('gradioInternalText').textContent = res.gradioInternal;
+            byId('gradioShelfText').textContent = res.gradioShelfLife;
+
+            byId('metricStress').textContent = `${res.externalStress.toFixed(1)}/100`;
+            byId('metricTexture').textContent = `${res.textureScore.toFixed(2)} (W: ${res.wrinkleIndex.toFixed(1)})`;
+            byId('roiAreaLabel').textContent = `ROI: ${res.fruitArea.toLocaleString()} / 250,000 px`;
+
+            const defBarPct = Math.min(100, res.defectPct * 4);
+            const ripeBarPct = Math.min(100, res.ripePct);
+            const unripeBarPct = Math.min(100, res.unripePct);
+
+            byId('barDefectVal').textContent = `${res.defectPct.toFixed(2)}%`;
+            byId('barDefectFill').style.width = `${defBarPct}%`;
+
+            byId('barRipeVal').textContent = `${res.ripePct.toFixed(1)}%`;
+            byId('barRipeFill').style.width = `${ripeBarPct}%`;
+
+            byId('barUnripeVal').textContent = `${res.unripePct.toFixed(1)}%`;
+            byId('barUnripeFill').style.width = `${unripeBarPct}%`;
+        }
+
+        function renderBatchStrip() {
+            const strip = byId('batchStrip');
+            const badge = byId('queueBadge');
+            const clearBtn = byId('clearBatchBtn');
+
+            badge.textContent = `${batchItems.length} ${batchItems.length === 1 ? 'item' : 'items'}`;
+            if (batchItems.length === 0) {
+                clearBtn.classList.add('hidden');
+                strip.innerHTML = `<div class="w-full py-4 text-center text-xs text-slate-500 border border-dashed border-workbench-800 rounded-xl">Upload one or more images above to inspect and compare predictions side by side.</div>`;
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+            strip.innerHTML = batchItems.map(item => {
+                const isSelected = item.id === activeItemId;
+                const shelfLabel = !item.result
+                    ? '...'
+                    : item.result.isLikelyNonMango
+                        ? 'NOT MANGO'
+                        : `~${item.result.shelfLifeDays.toFixed(1)}d`;
+                const badgeTone = !item.result
+                    ? 'bg-workbench-800 text-slate-300'
+                    : item.result.isLikelyNonMango
+                        ? 'bg-rose-600 text-white'
+                        : 'bg-emeraldcv-600 text-white';
+
+                return `
+                    <div onclick="selectItem('${item.id}')" class="relative shrink-0 w-20 h-20 rounded-xl overflow-hidden cursor-pointer border-2 transition ${isSelected ? 'border-mango-400' : 'border-workbench-700'}">
+                        <img src="${item.dataUrl}" alt="${item.name}" class="w-full h-full object-cover">
+                        <span class="absolute top-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded shadow ${badgeTone}">
+                            ${shelfLabel}
+                        </span>
+                        <button type="button" onclick="removeBatchItem(event, '${item.id}')" class="cursor-pointer absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 text-white text-[10px] flex items-center justify-center transition" title="Remove">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <div class="absolute bottom-0 inset-x-0 bg-black/80 text-[9px] text-slate-200 px-1.5 py-0.5 truncate">
+                            ${item.name}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function removeBatchItem(ev, itemId) {
+            ev.stopPropagation();
+            batchItems = batchItems.filter(x => x.id !== itemId);
+            if (activeItemId === itemId) {
+                if (batchItems.length > 0) {
+                    selectItem(batchItems[batchItems.length - 1].id);
+                } else {
+                    activeItemId = null;
+                    byId('canvasStage').classList.add('hidden');
+                    byId('canvasStage').classList.remove('flex');
+                    byId('emptyDropPrompt').classList.remove('hidden');
+                    byId('resultsPanel').classList.add('hidden');
+                    byId('resultsPanel').classList.remove('flex');
+                    byId('resultsPlaceholder').classList.remove('hidden');
+                    byId('currentFileLabel').textContent = 'No file loaded';
+                }
+            }
+            renderBatchStrip();
+            renderComparisonMatrix();
+            updateHeaderTelemetry();
+        }
+
+        function clearBatchQueue() {
+            batchItems = [];
+            activeItemId = null;
+            byId('canvasStage').classList.add('hidden');
+            byId('canvasStage').classList.remove('flex');
+            byId('emptyDropPrompt').classList.remove('hidden');
+            byId('resultsPanel').classList.add('hidden');
+            byId('resultsPanel').classList.remove('flex');
+            byId('resultsPlaceholder').classList.remove('hidden');
+            byId('currentFileLabel').textContent = 'No file loaded';
+            renderBatchStrip();
+            renderComparisonMatrix();
+            updateHeaderTelemetry();
+            pushToast('Batch queue cleared.', 'info');
+        }
+
+        function renderComparisonMatrix() {
+            const card = byId('comparisonMatrixCard');
+            const tbody = byId('comparisonMatrixBody');
+            const analyzed = batchItems.filter(x => x.result);
+
+            if (analyzed.length < 2) {
+                card.classList.add('hidden');
+                return;
+            }
+
+            card.classList.remove('hidden');
+            tbody.innerHTML = analyzed.map(item => {
+                const r = item.result;
+                const activeRow = item.id === activeItemId;
+                return `
+                    <tr onclick="selectItem('${item.id}')" class="cursor-pointer transition ${activeRow ? 'bg-mango-500/10 text-white' : 'text-slate-300'}">
+                        <td class="py-2 pr-2 truncate max-w-[140px]">${activeRow ? '▸ ' : ''}${item.name}</td>
+                        <td class="py-2 px-2 text-rose-400">${r.isLikelyNonMango ? 'N/A' : r.defectPct.toFixed(2) + '%'}</td>
+                        <td class="py-2 px-2 text-slate-200">${r.isLikelyNonMango ? 'N/A' : r.wrinkleIndex.toFixed(1)}</td>
+                        <td class="py-2 px-2 ${r.isLikelyNonMango ? 'text-rose-300 font-bold' : 'text-mango-300'}">${r.isLikelyNonMango ? 'NOT MANGO' : r.firmness}</td>
+                        <td class="py-2 pl-2 text-right font-bold ${r.isLikelyNonMango ? 'text-rose-400' : 'text-cyan-300'}">${r.isLikelyNonMango ? 'N/A' : '~' + r.shelfLifeDays.toFixed(1) + 'd'}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateHeaderTelemetry() {
+            const analyzed = batchItems.filter(x => x.result);
+            byId('telemetryCount').textContent = String(analyzed.length);
+
+            if (analyzed.length === 0) {
+                byId('telemetryDefect').textContent = '--';
+                byId('telemetryShelf').textContent = '--';
+                return;
+            }
+
+            const avgDef = analyzed.reduce((acc, x) => acc + x.result.defectPct, 0) / analyzed.length;
+            const avgShelf = analyzed.reduce((acc, x) => acc + x.result.shelfLifeDays, 0) / analyzed.length;
+
+            byId('telemetryDefect').textContent = `${avgDef.toFixed(2)}%`;
+            byId('telemetryShelf').textContent = `~${avgShelf.toFixed(1)}d`;
+        }
+
+        // =====================================================================
+        // EXPORT REPORTS & NOTEBOOK MODAL
+        // =====================================================================
+        function exportBatch(format) {
+            const analyzed = batchItems.filter(x => x.result);
+            if (analyzed.length === 0) {
+                pushToast('Analyze at least one image before exporting.', 'warn');
+                return;
+            }
+
+            let content = '';
+            let mime = '';
+            let filename = `mango_quality_analyser_${new Date().toISOString().slice(0, 10)}`;
+
+            if (format === 'json') {
+                const payload = analyzed.map(item => ({
+                    file_name: item.name,
+                    is_likely_non_mango: item.result.isLikelyNonMango,
+                    external_quality: item.result.externalStatus,
+                    defect_area_pct: +item.result.defectPct.toFixed(2),
+                    wrinkle_index: +item.result.wrinkleIndex.toFixed(1),
+                    ripe_pct: +item.result.ripePct.toFixed(1),
+                    unripe_pct: +item.result.unripePct.toFixed(1),
+                    external_stress: +item.result.externalStress.toFixed(1),
+                    internal_quality: item.result.internalStatus,
+                    inferred_firmness: item.result.firmness,
+                    sugar_trend: item.result.sugarLevel,
+                    shelf_life_days: item.result.shelfLifeDays
+                }));
+                content = JSON.stringify(payload, null, 2);
+                mime = 'application/json';
+                filename += '.json';
+            } else {
+                const headers = [
+                    'File Name',
+                    'Non-Mango Flag',
+                    'External Quality',
+                    'Defect Area (%)',
+                    'Wrinkle Index (/100)',
+                    'Ripe (%)',
+                    'Unripe (%)',
+                    'Internal Quality',
+                    'Firmness',
+                    'Sugar Trend',
+                    'Shelf Life (Days)'
+                ];
+                const rows = analyzed.map(item => {
+                    const r = item.result;
+                    return [
+                        `"${item.name}"`,
+                        r.isLikelyNonMango,
+                        `"${r.externalStatus}"`,
+                        r.defectPct.toFixed(2),
+                        r.wrinkleIndex.toFixed(1),
+                        r.ripePct.toFixed(1),
+                        r.unripePct.toFixed(1),
+                        `"${r.internalStatus}"`,
+                        `"${r.firmness}"`,
+                        `"${r.sugarLevel}"`,
+                        r.shelfLifeDays.toFixed(1)
+                    ].join(',');
+                });
+                content = [headers.join(','), ...rows].join('\n');
+                mime = 'text/csv;charset=utf-8;';
+                filename += '.csv';
+            }
+
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            pushToast(`Exported ${analyzed.length} record(s) as ${format.toUpperCase()}.`, 'success');
+        }
+
+        function openNotebookModal() {
+            byId('notebookModal').classList.remove('hidden');
+            byId('notebookModal').classList.add('flex');
+        }
+
+        function closeNotebookModal() {
+            byId('notebookModal').classList.add('hidden');
+            byId('notebookModal').classList.remove('flex');
+        }
+    </script>
+</body>
+</html>

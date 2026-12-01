@@ -1,0 +1,6 @@
+{
+  "name": "Mango Quality Analyser",
+  "description": "OpenCV-style 500x500 computer vision workbench for mango vs non-mango detection, HSV defect segmentation, Laplacian wrinkle indexing, internal ripeness, and shelf-life inference.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
