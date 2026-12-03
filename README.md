@@ -1,20 +1,55 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Project Setup and Installation
 
-# Run and deploy your AI Studio app
+## Prerequisites
+- Node.js
+- npm
+- Visual Studio Code
 
-This contains everything you need to run your app locally.
+## Installation Steps
 
-View your app in AI Studio: https://ai.studio/apps/19dd199e-dfaa-4de3-b18e-5f8ade9a3d3a
+**1. Install Dependencies**
+```bash
+npm install
+```
 
-## Run Locally
+**2. Configure Environment Variables**
 
-**Prerequisites:**  Node.js
+Create a `.env.local` file in the project root directory.
 
+Add your API key:
+```env
+GEMINI_API_KEY=your_api_key
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+**3. Run the Project**
+```bash
+npm run dev
+```
+
+**4. Open in Browser**
+
+Open the local URL displayed in the terminal.
+
+## Build the Project
+
+```bash
+npm run build
+```
+
+## Technologies Used
+- React.js
+- JavaScript
+- Node.js
+- Gemini API
+- HTML
+- CSS
+
+## Deployment
+
+The project can be deployed using:
+- Netlify
+- Vercel
+- Render
+
+## Author
+Developed by Bharath G P.
