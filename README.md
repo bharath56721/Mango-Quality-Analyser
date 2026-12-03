@@ -1,55 +1,65 @@
-# Project Setup and Installation
+# 🥭 Mango Quality Analyser
 
-## Prerequisites
+## 📌 Project Description
+Mango Quality Analyser is an AI-powered web application that analyzes mango quality using image processing and AI techniques. It helps identify mango freshness, quality, and defects by uploading mango images. The application provides results through a simple and user-friendly interface.
+
+## 🚀 Features
+- Upload mango images.
+- Analyze mango quality using AI.
+- Identify freshness and defects.
+- Display analysis results.
+- User-friendly interface.
+
+## 🛠️ Technologies Used
+- React.js
+- JavaScript
+- HTML
+- CSS
+- Gemini API
 - Node.js
-- npm
-- Visual Studio Code
 
-## Installation Steps
+## ⚙️ Installation and Setup
 
-**1. Install Dependencies**
+**1. Clone the repository**
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+```
+
+**2. Open the project folder**
+```bash
+cd your-project-folder
+```
+
+**3. Install dependencies**
 ```bash
 npm install
 ```
 
-**2. Configure Environment Variables**
+**4. Configure API Key**
 
-Create a `.env.local` file in the project root directory.
+Create a `.env.local` file and add:
 
-Add your API key:
 ```env
-GEMINI_API_KEY=your_api_key
+GEMINI_API_KEY=your_gemini_api_key
 ```
 
-**3. Run the Project**
+**5. Run the application**
 ```bash
 npm run dev
 ```
 
-**4. Open in Browser**
+Open the local URL displayed in your terminal.
 
-Open the local URL displayed in the terminal.
-
-## Build the Project
-
+## 📦 Build for Production
 ```bash
 npm run build
 ```
 
-## Technologies Used
-- React.js
-- JavaScript
-- Node.js
-- Gemini API
-- HTML
-- CSS
-
-## Deployment
-
-The project can be deployed using:
+## 🌐 Deployment
+The application can be deployed using:
 - Netlify
 - Vercel
 - Render
 
-## Author
-Developed by Bharath G P.
+## 👨‍💻 Developer
+**Bharath G P**
